@@ -1,107 +1,90 @@
 "use client";
-import { useRef } from "react";
-import gsap from "gsap";
+
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import ThemeToggle from "./ThemeToggle";
 import { Github, Linkedin, Mail, Twitter } from "lucide-react";
 
-gsap.registerPlugin(useGSAP);
+const links = [
+  {
+    href: "https://github.com/kunal021",
+    icon: Github,
+    label: "GitHub",
+    hoverColor: "#24292e",
+    darkHoverColor: "#e6edf3",
+  },
+  {
+    href: "https://www.linkedin.com/in/kunal-singh-4573b3217/",
+    icon: Linkedin,
+    label: "LinkedIn",
+    hoverColor: "#0a66c2",
+    darkHoverColor: "#0a66c2",
+  },
+  {
+    href: "https://x.com/lemonade_eez",
+    icon: Twitter,
+    label: "Twitter / X",
+    hoverColor: "#000000",
+    darkHoverColor: "#e7e9ea",
+  },
+  {
+    href: "mailto:ks820177@gmail.com",
+    icon: Mail,
+    label: "Email",
+    hoverColor: "#d97706",
+    darkHoverColor: "#f59e0b",
+  },
+];
+
 function Social() {
-  const navRef = useRef(null);
-  const navElement = useRef(null);
-
-  useGSAP(() => {
-    const tl = gsap.timeline();
-
-    tl.from(navRef.current, {
-      y: 100,
-      duration: 1.5,
-      ease: "back.inOut",
-    });
-    tl.from(".element", {
-      opacity: 0,
-      duration: 1.5,
-      stagger: 0.5,
-      ease: "power3.out",
-    });
-  });
-
-  const handleMouseMove = (e: {
-    clientX?: any;
-    clientY?: any;
-    currentTarget?: any;
-  }) => {
-    const { currentTarget: target } = e;
-    const rect = target.getBoundingClientRect(),
-      x = e.clientX - rect.left,
-      y = e.clientY - rect.top;
-
-    target.style.setProperty("--mouse-x", `${x}px`);
-    target.style.setProperty("--mouse-y", `${y}px`);
-  };
-
   return (
-    <div>
-      <div className="flex justify-center items-center">
-        <nav ref={navRef} className="bottom-0 fixed z-[100] h-fit">
-          <div>
-            <ul
-              ref={navElement}
-              onMouseMove={handleMouseMove}
-              className="nav scale-75 sm:scale-100 text-md flex flex-row justify-center items-start font-semibold relative space-x-2 my-5 px-2 py-1 rounded-full border border-gray-500 bg-black/5 backdrop-blur-sm"
+    <motion.div
+      initial={{ y: 80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.6 }}
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100]"
+    >
+      <div
+        className="flex items-center gap-0.5 px-2 py-2 rounded-2xl border border-border/60 bg-background/80 backdrop-blur-xl"
+        style={{
+          boxShadow:
+            "0 4px 24px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.6)",
+        }}
+      >
+        {links.map((link, i) => {
+          const Icon = link.icon;
+          return (
+            <motion.div
+              key={link.href}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 + i * 0.07, duration: 0.4 }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.9 }}
             >
               <Link
-                href={"https://github.com/kunal021"}
+                href={link.href}
                 target="_blank"
-                className="px-4 py-2"
+                rel="noopener noreferrer"
+                aria-label={link.label}
+                className="group relative flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground/60 hover:text-foreground hover:bg-secondary/80 transition-all duration-200"
               >
-                <Github className="scale-75 sm:scale-100 dark:text-white" />
+                <Icon className="h-[17px] w-[17px] transition-all duration-200 group-hover:scale-110" />
+                {/* Tooltip */}
+                <span className="absolute -top-9 left-1/2 -translate-x-1/2 px-2 py-1 rounded-md bg-foreground text-background text-[10px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                  {link.label}
+                </span>
               </Link>
-              <Link
-                href={"https://www.linkedin.com/in/kunal-singh-4573b3217/"}
-                target="_blank"
-                className="px-4 py-2"
-              >
-                <Linkedin className="scale-75 sm:scale-100 dark:text-white" />
-              </Link>
-              <Link
-                href={"https://x.com/lemonade_eez"}
-                target="_blank"
-                className="px-4 py-2"
-              >
-                <Twitter className="scale-75 sm:scale-100 dark:text-white" />
-              </Link>
-              <Link href="mailto:ks820177@gmail.com" className="px-4 py-2">
-                <Mail className="scale-75 sm:scale-100 dark:text-white" />
-              </Link>
-            </ul>
-          </div>
-          <style jsx>{`
-            .nav::before {
-              content: "";
-              position: absolute;
-              top: 0;
-              left: 0;
-              width: 100%;
-              height: 100%;
-              background: radial-gradient(
-                250px circle at var(--mouse-x) var(--mouse-y),
-                rgba(0, 0, 0, 0.2),
-                transparent 40%
-              );
-              opacity: 0;
-              transition: opacity 500ms;
-              border-radius: inherit;
-              z-index: -10;
-            }
-            .nav:hover::before {
-              opacity: 1;
-            }
-          `}</style>
-        </nav>
+            </motion.div>
+          );
+        })}
+
+        {/* Divider + theme hint dot */}
+        <div className="w-px h-5 bg-border/60 mx-1" />
+        <div className="flex items-center justify-center w-9 h-9">
+          <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

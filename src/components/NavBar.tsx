@@ -1,202 +1,147 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
-import gsap from "gsap";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
+import { motion, AnimatePresence } from "framer-motion";
+import ThemeToggle from "./ThemeToggle";
+import { Menu, X } from "lucide-react";
 
-gsap.registerPlugin(useGSAP);
+const navLinks = [
+  { label: "Home",       href: "#home" },
+  { label: "About",      href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Projects",   href: "#projects" },
+  { label: "Skills",     href: "#skills" },
+  { label: "Contact",    href: "#contact" },
+];
+
 function NavBar() {
-  const container = useRef(null);
-  const navRef = useRef(null);
-  const navRefSm = useRef(null);
-  const navElement = useRef(null);
-
   const [open, setOpen] = useState(false);
-
-  useGSAP(() => {
-    const tl = gsap.timeline();
-
-    tl.from(navRef.current, {
-      y: 100,
-      duration: 1.5,
-      ease: "back.inOut",
-    });
-    tl.from(".element", {
-      opacity: 0,
-      duration: 1.5,
-      stagger: 0.5,
-      ease: "power3.out",
-    });
-  });
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    let ctx = gsap.context(() => {
-      const tl = gsap.timeline();
-
-      if (open) {
-        tl.from(navRefSm.current, {
-          y: -300,
-          duration: 1,
-          ease: "back.inOut",
-        });
-
-        tl.from(".elementsm", {
-          opacity: 0,
-          duration: 1,
-          stagger: 0.5,
-          ease: "power3.out",
-        });
-      } else {
-        tl.to(".elementsm", {
-          opacity: 0,
-          duration: 1,
-          stagger: 0.5,
-          ease: "power3.out",
-        });
-        tl.to(navRefSm.current, {
-          y: -300,
-          // opacity: 0,
-          duration: 2,
-          ease: "back.inOut",
-        });
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+      const sections = navLinks.map((l) => l.href.replace("#", ""));
+      for (const section of sections.reverse()) {
+        const el = document.getElementById(section);
+        if (el && window.scrollY >= el.offsetTop - 200) {
+          setActiveSection(section);
+          break;
+        }
       }
-    });
-    return () => ctx.revert();
-  }, [open]);
-
-  const handleMouseMove = (e: {
-    clientX?: any;
-    clientY?: any;
-    currentTarget?: any;
-  }) => {
-    const { currentTarget: target } = e;
-    const rect = target.getBoundingClientRect(),
-      x = e.clientX - rect.left,
-      y = e.clientY - rect.top;
-
-    target.style.setProperty("--mouse-x", `${x}px`);
-    target.style.setProperty("--mouse-y", `${y}px`);
-  };
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <div>
-      <div className="hidden md:flex justify-center items-center">
-        <nav ref={navRef} className="bottom-0 fixed z-[100] h-fit">
-          <div>
-            <ul
-              ref={navElement}
-              onMouseMove={handleMouseMove}
-              className="nav text-md flex flex-row justify-center items-start font-semibold relative space-x-6 my-5 px-5 py-3 rounded-full border border-gray-500 bg-black/5 backdrop-blur-sm"
-            >
-              <li className="element text-black cursor-pointer">
-                <Link href={"#home"}>Home</Link>
-              </li>
-
-              <li className="element text-black cursor-pointer">
-                <Link href={"#about"}>About Me</Link>
-              </li>
-
-              <li className="element text-black cursor-pointer">
-                <Link href={"#projects"}>Projects</Link>
-              </li>
-
-              <li className="element text-black cursor-pointer">
-                <Link href={"#skills"}>Skills</Link>
-              </li>
-
-              <li className="element text-black cursor-pointer">
-                <Link href={"#contact"}>Contact Me</Link>
-              </li>
-              <li className="element text-black cursor-pointer">
-                <Link href={"#contact"}>Contact Me</Link>
-              </li>
-            </ul>
-          </div>
-          <style jsx>{`
-            .nav::before {
-              content: "";
-              position: absolute;
-              top: 0;
-              left: 0;
-              width: 100%;
-              height: 100%;
-              background: radial-gradient(
-                250px circle at var(--mouse-x) var(--mouse-y),
-                rgba(0, 0, 0, 0.2),
-                transparent 40%
-              );
-              opacity: 0;
-              transition: opacity 500ms;
-              border-radius: inherit;
-              z-index: -10;
-            }
-            .nav:hover::before {
-              opacity: 1;
-            }
-          `}</style>
-        </nav>
-      </div>
-      <div
-        onClick={() => setOpen((prev) => !prev)}
-        ref={container}
-        className="flex cursor-pointer md:hidden fixed top-5 right-5 z-[100]"
+    <>
+      {/* Desktop Nav */}
+      <motion.nav
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
+        className="hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-[100]"
       >
-        {open ? (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            x="0px"
-            y="0px"
-            width="40"
-            height="40"
-            viewBox="0 0 50 50"
-          >
-            <path
-              fill="#000000"
-              d="M 9.15625 6.3125 L 6.3125 9.15625 L 22.15625 25 L 6.21875 40.96875 L 9.03125 43.78125 L 25 27.84375 L 40.9375 43.78125 L 43.78125 40.9375 L 27.84375 25 L 43.6875 9.15625 L 40.84375 6.3125 L 25 22.15625 Z"
-            ></path>
-          </svg>
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            x="0px"
-            y="0px"
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-          >
-            <path
-              fill="#000000"
-              d="M 2 5 L 2 7 L 22 7 L 22 5 L 2 5 z M 2 11 L 2 13 L 22 13 L 22 11 L 2 11 z M 2 17 L 2 19 L 22 19 L 22 17 L 2 17 z"
-            ></path>
-          </svg>
-        )}
-      </div>
-
-      {open && (
         <div
-          ref={navRefSm}
-          className="flex flex-col fixed w-full backdrop-blur z-50"
+          className={`flex items-center gap-1 px-3 py-2 rounded-full border transition-all duration-500 ${
+            scrolled
+              ? "bg-background/85 backdrop-blur-xl border-border shadow-lg shadow-black/5"
+              : "bg-background/50 backdrop-blur-md border-border/50"
+          }`}
         >
-          <ul className="text-base font-semibold flex flex-col justify-start items-start relative p-10 space-y-6 bg-black/10">
-            <li className="elementsm text-black cursor-pointer">
-              <Link href={"#home"}>Home</Link>
-            </li>
-
-            <li className="elementsm text-black cursor-pointer">
-              <Link href={"#projects"}>Projects</Link>
-            </li>
-
-            <li className="elementsm text-black cursor-pointer">
-              <Link href={"#skills"}>Skills</Link>
-            </li>
-
-            <li className="elementsm text-black cursor-pointer">
-              <Link href={"#contact"}>Contact Me</Link>
-            </li>
-          </ul>
+          {navLinks.map((link, i) => {
+            const isActive = activeSection === link.href.replace("#", "");
+            return (
+              <motion.div
+                key={link.href}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 + i * 0.07 }}
+              >
+                <Link
+                  href={link.href}
+                  className={`relative px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "text-white"
+                      : "text-foreground/60 hover:text-foreground"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-600 to-sienna-500"
+                      style={{
+                        zIndex: -1,
+                        background: "linear-gradient(to right, #d97706, #c85c3c)",
+                      }}
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                  {link.label}
+                </Link>
+              </motion.div>
+            );
+          })}
+          <div className="ml-2 pl-2 border-l border-border/50">
+            <ThemeToggle />
+          </div>
         </div>
-      )}
-    </div>
+      </motion.nav>
+
+      {/* Mobile Nav Toggle */}
+      <motion.button
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.5 }}
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex md:hidden fixed top-5 right-5 z-[110] p-2.5 rounded-full bg-background/85 backdrop-blur-md border border-border shadow-md"
+        aria-label="Toggle menu"
+      >
+        <AnimatePresence mode="wait">
+          {open ? (
+            <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+              <X className="h-5 w-5 text-foreground" />
+            </motion.div>
+          ) : (
+            <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+              <Menu className="h-5 w-5 text-foreground" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.button>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="fixed top-16 right-4 z-[100] w-56 rounded-2xl bg-background/95 backdrop-blur-xl border border-border shadow-2xl overflow-hidden md:hidden"
+          >
+            <div className="p-2">
+              {navLinks.map((link, i) => (
+                <motion.div key={link.href} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
+                  <Link
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center px-4 py-3 text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-amber-500/8 rounded-xl transition-all duration-200"
+                  >
+                    {link.label}
+                  </Link>
+                </motion.div>
+              ))}
+              <div className="px-4 py-2 border-t border-border/50 mt-1">
+                <ThemeToggle />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
