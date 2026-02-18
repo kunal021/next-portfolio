@@ -41,7 +41,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <NavBar />
-          <Social />
+          
           {children}
         </ThemeProvider>
       </body>
